@@ -43,7 +43,10 @@ export async function applyAsSeller(req, res) {
     throw httpError(409, "Your account is already an approved seller");
   }
   const existing = await findPendingApplicationByUser(req.user.id);
-  if (existing) {
+  // A pending application that already has a document cannot be re-submitted.
+  // Pending applications auto-created at seller signup have no document yet and
+  // may be completed through this endpoint.
+  if (existing && existing.nidOrDocument) {
     throw httpError(409, "You already have a seller application awaiting review");
   }
 
@@ -75,22 +78,46 @@ export async function applyAsSeller(req, res) {
   };
 
   let result;
-  try {
-    result = await insertApplication(doc);
-  } catch (error) {
-    if (error?.code === 11000) {
-      throw httpError(409, "You already have a seller application awaiting review");
+  let created = true;
+  if (existing) {
+    const updated = await applicationsCollection().findOneAndUpdate(
+      { _id: existing._id, status: "pending" },
+      {
+        $set: {
+          businessName,
+          businessDescription,
+          nidOrDocument,
+          updatedAt: now,
+        },
+      },
+      { returnDocument: "after" },
+    );
+    if (!updated) throw httpError(409, "You already have a seller application awaiting review");
+    result = { insertedId: updated._id, application: updated };
+    created = false;
+  } else {
+    try {
+      const inserted = await insertApplication(doc);
+      result = { insertedId: inserted.insertedId };
+    } catch (error) {
+      if (error?.code === 11000) {
+        throw httpError(409, "You already have a seller application awaiting review");
+      }
+      throw error;
     }
-    throw error;
   }
 
-  await updateUserFields(req.user.id, { businessName, businessDescription });
+  const profileUpdates = { businessName, businessDescription };
+  // Re-applying sellers return to the pending queue.
+  if (req.user.role === "seller") profileUpdates.sellerStatus = "pending";
+  await updateUserFields(req.user.id, profileUpdates);
 
-  res.status(201).json({
+  const saved = result.application || { ...doc, _id: result.insertedId };
+  res.status(created ? 201 : 200).json({
     success: true,
     message: "Seller application submitted for review",
     data: {
-      ...serializeApplication({ ...doc, _id: result.insertedId }),
+      ...serializeApplication(saved),
       nidOrDocument,
     },
   });
