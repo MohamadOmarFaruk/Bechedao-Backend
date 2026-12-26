@@ -1106,7 +1106,7 @@ async function main() {
       _id: o.o2,
       number: "BCH-DEMO-1002",
       listingKey: "sony",
-      buyer: "seller1" === "buyer1" ? "buyer1" : "buyer1",
+      buyer: "buyer1",
       seller: "seller1",
       status: "shipped",
       paymentStatus: "paid",
