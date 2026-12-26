@@ -65,12 +65,23 @@ export async function verifyJWT(req, res, next) {
 
 export const verifyToken = verifyJWT;
 
-/** Attaches req.auth when a valid bearer token is present; never rejects. */
+/**
+ * Attaches req.auth and the trusted req.user (loaded from MongoDB) when a
+ * valid, non-banned bearer token is present; never rejects the request.
+ */
 export async function optionalAuth(req, _res, next) {
   const header = req.headers.authorization;
   if (header?.startsWith("Bearer ")) {
     try {
-      req.auth = await verifyTokenString(header.slice(7).trim());
+      const payload = await verifyTokenString(header.slice(7).trim());
+      req.auth = payload;
+      if (payload.sub && validId(payload.sub)) {
+        const doc = await collection("user").findOne({ _id: toId(payload.sub) });
+        if (doc && doc.isBanned !== true) {
+          req.user = publicUser(doc);
+          req.userDoc = doc;
+        }
+      }
     } catch {
       req.auth = undefined;
     }
