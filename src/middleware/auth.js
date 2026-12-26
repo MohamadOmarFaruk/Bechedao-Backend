@@ -2,12 +2,13 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import { collection } from "../config/db.js";
 import { toId, validId } from "../utils/helpers.js";
 
-const ISSUER = process.env.AUTH_ISSUER || "bechedaw";
-const AUDIENCE = process.env.AUTH_AUDIENCE || "bechedaw-api";
-const ALGORITHM = process.env.AUTH_JWT_ALGORITHM || "EdDSA";
+const ISSUER = (process.env.AUTH_ISSUER || "bechedaw").trim();
+const AUDIENCE = (process.env.AUTH_AUDIENCE || "bechedaw-api").trim();
+const ALGORITHM = (process.env.AUTH_JWT_ALGORITHM || "EdDSA").trim();
 
 function resolveJwksUrl() {
-  if (process.env.AUTH_JWKS_URL) return process.env.AUTH_JWKS_URL;
+  const explicit = (process.env.AUTH_JWKS_URL || "").trim();
+  if (explicit) return explicit;
   const frontend = (process.env.FRONTEND_URL || process.env.CLIENT_URL || "http://localhost:3000")
     .split(",")[0]
     .trim()
