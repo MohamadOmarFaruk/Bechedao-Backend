@@ -118,7 +118,7 @@ export async function getSellerAnalytics(sellerId) {
   const sid = toId(sellerId);
   const start = monthRangeStart(12);
 
-  const [[ordersResult], [listingsResult], [reviewsResult], unread] = await Promise.all([
+  const [[ordersResult], [listingsResult], reviewsResult, unread] = await Promise.all([
     collection("orders")
       .aggregate([
         { $match: { sellerId: sid } },
@@ -270,10 +270,10 @@ export async function getAdminAnalytics() {
     [listingsResult],
     [ordersResult],
     [paymentsResult],
-    [reviewsResult],
+    reviewsResult,
     categoriesCount,
-    [orderTrend],
-    [revenueTrend],
+    orderTrend,
+    revenueTrend,
     pendingApplications,
   ] = await Promise.all([
     collection("user")
@@ -807,7 +807,7 @@ export async function getRevenueAnalytics() {
     ])
     .toArray();
 
-  const [[categoryResult], [sellerResult], refunds] = await Promise.all([
+  const [categoryResult, sellerResult, refunds] = await Promise.all([
     collection("orders")
       .aggregate([
         { $match: { paymentStatus: { $in: ["paid", "refunded"] } } },
