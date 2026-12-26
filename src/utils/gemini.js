@@ -1,7 +1,7 @@
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 
 export function geminiModel() {
-  return process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  return process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 }
 
 export function isGeminiConfigured() {
@@ -14,6 +14,7 @@ function textFromResponse(data) {
   return parts
     .map((part) => (typeof part?.text === "string" ? part.text : ""))
     .join("")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
     .trim();
 }
 
@@ -67,7 +68,7 @@ async function generate({ system, contents, maxTokens = 700, json = false }) {
     return await callModel({ model: primary, system, contents, maxTokens, json });
   } catch (error) {
     // Fallback model when the configured model is not available to this key.
-    const fallback = process.env.GEMINI_FALLBACK_MODEL || "gemini-flash-latest";
+    const fallback = process.env.GEMINI_FALLBACK_MODEL || "gemini-3-flash-preview";
     if (
       fallback &&
       fallback !== primary &&

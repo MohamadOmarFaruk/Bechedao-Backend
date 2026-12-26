@@ -178,7 +178,7 @@ Seeded accounts: `admin@bechedaw.com` / `Admin@123`, `seller@bechedaw.com` / `Se
 | `STRIPE_SECRET_KEY` | for payments | Stripe secret key (test key for development) |
 | `IMGBB_API_KEY` | for uploads | ImgBB API key used by the upload proxy |
 | `GEMINI_API_KEY` | optional | Enables the Bechedaw Assistant; when empty `/api/ai/chat` returns `503 AI_NOT_CONFIGURED` |
-| `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | no | Gemini model names (defaults `gemini-2.5-flash`, `gemini-flash-latest`) |
+| `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL` | no | Gemini model names (defaults `gemini-3.5-flash-lite`, `gemini-3-flash-preview`) |
 
 All responses are JSON of the form `{ "success": boolean, ... }`; paginated lists include `data`
 and `pagination`. Errors return `{ "success": false, "message": "…", "code"?: "…" }`.
