@@ -12,12 +12,13 @@
  *      inserts categories, listings, orders, payments, reviews, notifications
  *      and wishlists that are fully consistent with the API's state machine.
  *
- * Demo logins (also shown on /login):
- *   Admin  admin@bechedaw.com    / Admin@123
- *   Seller seller@bechedaw.com   / Seller@123
- *   Buyer  buyer@bechedaw.com    / Buyer@123
+ * Demo passwords are never stored in this file. Set SEED_ADMIN_PASSWORD,
+ * SEED_SELLER_PASSWORD and/or SEED_BUYER_PASSWORD in the backend .env to choose
+ * them; otherwise a random password is generated per role and printed once when
+ * seeding finishes.
  */
 import path from "node:path";
+import { randomBytes } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
 import { MongoClient, ObjectId } from "mongodb";
@@ -43,70 +44,77 @@ const img = (id, w = 1200) => `https://images.unsplash.com/${id}?auto=format&fit
 
 /* ------------------------------ Demo accounts ----------------------------- */
 
+const randomPassword = () => `Bd-${randomBytes(9).toString("base64url")}`;
+const SEED_PASSWORDS = {
+  admin: process.env.SEED_ADMIN_PASSWORD || randomPassword(),
+  seller: process.env.SEED_SELLER_PASSWORD || randomPassword(),
+  buyer: process.env.SEED_BUYER_PASSWORD || randomPassword(),
+};
+
 const ACCOUNTS = {
   admin: {
     name: "Nusrat Jahan",
     email: "admin@bechedaw.com",
-    password: "Admin@123",
+    password: SEED_PASSWORDS.admin,
     role: "user",
   },
   seller1: {
     name: "Arif Hossain",
     email: "seller@bechedaw.com",
-    password: "Seller@123",
+    password: SEED_PASSWORDS.seller,
     role: "seller",
     businessName: "Dhanmondi Gadget Hub",
   },
   seller2: {
     name: "Farhana Akter",
     email: "seller2@bechedaw.com",
-    password: "Seller@123",
+    password: SEED_PASSWORDS.seller,
     role: "seller",
     businessName: "Bookworm Corner",
   },
   seller3: {
     name: "Tanvir Ahmed",
     email: "seller3@bechedaw.com",
-    password: "Seller@123",
+    password: SEED_PASSWORDS.seller,
     role: "seller",
     businessName: "Uttara Lifestyle",
   },
   buyer1: {
     name: "Mehedi Hasan",
     email: "buyer@bechedaw.com",
-    password: "Buyer@123",
+    password: SEED_PASSWORDS.buyer,
     role: "user",
   },
   buyer2: {
     name: "Sadia Afrin",
     email: "buyer2@bechedaw.com",
-    password: "Buyer@123",
+    password: SEED_PASSWORDS.buyer,
     role: "user",
   },
   applicant: {
     name: "Jannatul Ferdous",
     email: "applicant@bechedaw.com",
-    password: "Buyer@123",
+    password: SEED_PASSWORDS.buyer,
     role: "user",
   },
   pendingSeller: {
     name: "Sabbir Rahman",
     email: "pending@bechedaw.com",
-    password: "Seller@123",
+    password: SEED_PASSWORDS.seller,
     role: "seller",
     businessName: "Sabbir Cycle Works",
   },
   newSeller: {
     name: "Mim Chowdhury",
     email: "mim@bechedaw.com",
-    password: "Seller@123",
+    password: SEED_PASSWORDS.seller,
     role: "seller",
     businessName: "Mim's Handmade",
   },
   rejectedSeller: {
     name: "Rumana Islam",
     email: "rejected@bechedaw.com",
-    password: "Seller@123",
+    password: SEED_PASSWORDS.seller,
     role: "seller",
     businessName: "Rumana Fashion House",
   },
@@ -1564,18 +1572,11 @@ async function main() {
   const listingCounts = {};
   for (const doc of listingDocs) listingCounts[doc.status] = (listingCounts[doc.status] || 0) + 1;
   console.log("  listing statuses    ", JSON.stringify(listingCounts));
-  console.log("\nDemo logins:");
-  console.log("  Admin   admin@bechedaw.com   / Admin@123");
-  console.log("  Seller  seller@bechedaw.com  / Seller@123");
-  console.log("  Buyer   buyer@bechedaw.com   / Buyer@123");
-  console.log("\nExtra accounts:");
-  console.log("  seller2@bechedaw.com / Seller@123  (approved seller — Bookworm Corner)");
-  console.log("  seller3@bechedaw.com / Seller@123  (approved seller — Uttara Lifestyle)");
-  console.log("  buyer2@bechedaw.com  / Buyer@123   (buyer with delivered + refunded orders)");
-  console.log("  applicant@bechedaw.com / Buyer@123 (buyer with a pending seller application)");
-  console.log("  pending@bechedaw.com / Seller@123  (seller with a completed pending application)");
-  console.log("  mim@bechedaw.com     / Seller@123  (seller with an unfinished signup application)");
-  console.log("  rejected@bechedaw.com / Seller@123 (rejected seller who can re-apply)");
+  console.log("\nDemo logins (shown once; stored only in your .env or this output):");
+  for (const [key, account] of Object.entries(ACCOUNTS)) {
+    const note = key === "admin" ? "  (admin)" : "";
+    console.log(`  ${account.email.padEnd(26)} / ${account.password}${note}`);
+  }
 
   await client.close();
 }
