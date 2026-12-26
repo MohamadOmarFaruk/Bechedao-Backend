@@ -48,6 +48,7 @@ export function listApplicationsWithUsers({ filter, skip, limit }) {
           businessName: 1,
           businessDescription: 1,
           status: 1,
+          autoCreated: 1,
           reviewedBy: 1,
           reviewedAt: 1,
           rejectionReason: 1,

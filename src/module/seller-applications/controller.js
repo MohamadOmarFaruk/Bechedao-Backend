@@ -31,6 +31,7 @@ export function serializeApplication(doc, { includeDocument = false } = {}) {
     reviewedBy: doc.reviewedBy ? String(doc.reviewedBy) : null,
     reviewedAt: iso(doc.reviewedAt),
     rejectionReason: doc.rejectionReason || "",
+    autoCreated: doc.autoCreated === true,
     createdAt: iso(doc.createdAt),
     updatedAt: iso(doc.updatedAt),
   };
@@ -89,6 +90,8 @@ export async function applyAsSeller(req, res) {
           nidOrDocument,
           updatedAt: now,
         },
+        // Completing an auto-created signup placeholder clears its marker.
+        $unset: { autoCreated: "" },
       },
       { returnDocument: "after" },
     );
@@ -209,6 +212,15 @@ export async function approveApplication(req, res) {
   if (!validId(id)) throw httpError(400, "Invalid application ID");
   const existing = await findApplicationById(id);
   if (!existing) throw httpError(404, "Application not found");
+  // Applications auto-created at seller signup have no document yet; the seller
+  // must complete the form (which fills nidOrDocument) before it can be approved.
+  if (existing.autoCreated === true && !existing.nidOrDocument) {
+    throw httpError(
+      409,
+      "This seller has not submitted their shop details and verification document yet",
+      "APPLICATION_INCOMPLETE",
+    );
+  }
 
   const reviewedAt = new Date();
   const result = await applicationsCollection().findOneAndUpdate(
@@ -257,6 +269,9 @@ export async function rejectApplication(req, res) {
   if (!existing) throw httpError(404, "Application not found");
 
   const reason = cleanString(req.body?.reason, 500);
+  if (reason.length < 3) {
+    throw httpError(400, "A rejection reason of at least 3 characters is required");
+  }
   const reviewedAt = new Date();
   const result = await applicationsCollection().findOneAndUpdate(
     { _id: toId(id), status: "pending" },
