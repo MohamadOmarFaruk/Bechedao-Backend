@@ -277,7 +277,9 @@ export async function createPaymentSession(req, res) {
   const title = order.listingSnapshot?.title || listing.title || "Bechedaw item";
   const checkoutParams = {
     mode: "payment",
-    payment_method_types: ["card"],
+    // Stripe API 2026-09-30.endive removed `payment_method_types` from Checkout
+    // Session creation; `allowed_payment_method_types` limits dynamic methods to card.
+    allowed_payment_method_types: ["card"],
     line_items: [
       {
         price_data: {
