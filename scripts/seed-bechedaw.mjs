@@ -232,7 +232,7 @@ async function signUp(account) {
     });
   } catch (error) {
     throw new Error(
-      `Could not reach the Next.js auth server at ${FRONTEND}. Start the frontend first (npm run dev in assingment-9-final). (${error.message})`,
+      `Could not reach the Next.js auth server at ${FRONTEND}. Start the frontend first (npm run dev in Bechedao-Frontend). (${error.message})`,
     );
   }
   const payload = await res.json().catch(() => null);

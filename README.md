@@ -5,7 +5,8 @@ Bangladesh. It powers seller applications, listings and moderation, orders, Stri
 (server-side verification and refunds, no webhooks), reviews, wishlist, notifications, analytics
 dashboards, ImgBB uploads and the Gemini-powered Bechedaw Assistant.
 
-- **Frontend repository:** https://github.com/MohamadOmarFaruk/PizzaHub-Frontend
+- **Frontend repository:** https://github.com/MohamadOmarFaruk/Bechedao-Frontend
+- **Backend repository:** https://github.com/MohamadOmarFaruk/Bechedao-Backend
 - **Frontend live app:** `NEXT_PUBLIC_APP_API_URL` points here from the deployed frontend
 - **Health check:** `GET /api/health`
 
@@ -81,7 +82,7 @@ ImgBB API · Google Gemini REST API · dotenv.
 ## Project structure
 
 ```text
-assingment-9 backend/
+Bechedao-Backend/
 ├── api/index.js                 # Vercel serverless entrypoint (re-exports index.js)
 ├── index.js                     # prepare() + server listen / default Vercel handler
 ├── vercel.json                  # rewrites all routes to the handler
@@ -126,8 +127,8 @@ Each module follows `route.js` + `controller.js` (+ `model.js` for database work
 ### 1. Install
 
 ```bash
-git clone https://github.com/MohamadOmarFaruk/PizzaHub.git
-cd PizzaHub
+git clone https://github.com/MohamadOmarFaruk/Bechedao-Backend.git
+cd Bechedao-Backend
 npm install
 ```
 
