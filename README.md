@@ -5,8 +5,8 @@ Bangladesh. It powers the Next.js frontend: seller applications, listings and mo
 Stripe Checkout in BDT with server-side verification and refunds, reviews, wishlist, notifications,
 dashboard analytics, image uploads and the Gemini-powered Bechedaw Assistant.
 
-- **Live API:** add the deployed URL here after deployment
-- **Health check:** `GET /api/health`
+- **Live API:** https://bechedao-backend.vercel.app
+- **Health check:** `GET https://bechedao-backend.vercel.app/api/health`
 - **Frontend repository:** https://github.com/MohamadOmarFaruk/Bechedao-Frontend
 - **Backend repository:** https://github.com/MohamadOmarFaruk/Bechedao-Backend
 
